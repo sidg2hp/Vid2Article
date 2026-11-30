@@ -1,5 +1,7 @@
 # AI Blog Generator
 
+**[Open the interactive web demo](https://vid2article-sidg.vercel.app)** · [Demo scope, limitations and local setup](WEB_DEMO.md)
+
 An intelligent web application that converts YouTube videos into well-written blog articles using AI technology. Built with Django and powered by AssemblyAI for transcription and Ollama for content generation.
 
 ## Features

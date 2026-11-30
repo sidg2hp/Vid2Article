@@ -559,3 +559,27 @@ header strong span {
     font-size: 18px;
   }
 }
+
+.chart-caption {
+  font: 13px/1.6 monospace;
+  padding: 4px 0;
+  opacity: 0.8;
+}
+@media (max-width: 600px) {
+  .chart text {
+    font-size: 18px;
+  }
+  .chart-caption {
+    font:
+      13px/1.5 Arial,
+      sans-serif;
+    margin-bottom: 8px;
+  }
+  .controls label {
+    font-size: 14px;
+  }
+  .controls output {
+    float: none;
+    display: block;
+  }
+}
