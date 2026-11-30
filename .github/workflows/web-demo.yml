@@ -1,0 +1,16 @@
+name: Web demo
+on:
+  push:
+    paths: ["web/**", "vercel.json", ".github/workflows/web-demo.yml"]
+  pull_request:
+    paths: ["web/**", "vercel.json", ".github/workflows/web-demo.yml"]
+jobs:
+  browser-models:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: node --check web/app.js
+      - run: node --test web/model.test.mjs

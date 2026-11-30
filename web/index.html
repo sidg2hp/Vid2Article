@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Turn a transcript into an inspectable source-linked draft in a distinctive editorial workspace."
+    />
+    <meta name="theme-color" content="#151a22" />
+    <title>Vid2Article · The editorial room</title>
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <strong>vid<span>2</span>article</strong>
+      <nav>
+        <a href="#studio">The studio</a
+        ><a href="https://github.com/sidg2hp/Vid2Article"
+          >Full Django pipeline</a
+        >
+      </nav>
+    </header>
+    <main class="wrap">
+      <section class="hero">
+        <div>
+          <span class="eyebrow">A good idea deserves a second format.</span>
+          <h1>From spoken.<br /><em>To worth reading.</em></h1>
+        </div>
+        <div class="editor-note">
+          <span class="asterisk">✳</span>
+          <p>
+            The editorial room for your next article. Bring a transcript. Shape
+            the story. Keep the source in sight.
+          </p>
+          <span class="badge">Free transcript studio · extractive, no LLM</span>
+        </div>
+      </section>
+      <section class="studio" id="studio">
+        <div class="source-pane">
+          <div class="pane-label">
+            <span>THE SOURCE MATERIAL</span
+            ><button id="sample">Load sample</button>
+          </div>
+          <label for="title">Working title</label
+          ><input
+            type="text"
+            id="title"
+            maxlength="150"
+            value="The quiet work of building reliable AI"
+          /><label for="transcript">Paste a transcript</label
+          ><textarea
+            id="transcript"
+            rows="13"
+            maxlength="60000"
+            placeholder="Paste paragraphs or a plain text transcript. Each paragraph becomes an inspectable source reference."
+          ></textarea>
+          <div class="source-bottom">
+            <span id="count" role="status">0 words</span
+            ><label
+              >Draft length<select id="length">
+                <option value="3">Brief / 3 passages</option>
+                <option value="5" selected>Standard / 5 passages</option>
+                <option value="8">Extended / 8 passages</option>
+              </select></label
+            >
+          </div>
+          <button id="generate" class="primary">Shape the draft</button>
+          <p id="error" class="error" role="alert"></p>
+          <p class="note">
+            This free studio ranks and excerpts your text. It does not
+            transcribe YouTube or invent a generated article. The full repo uses
+            AssemblyAI + local Ollama.
+          </p>
+        </div>
+        <div class="draft-pane">
+          <div class="pane-label">
+            <span>THE WORKING DRAFT</span
+            ><span id="status" role="status">Awaiting your material</span>
+          </div>
+          <article id="article">
+            <div class="empty">
+              <span class="paper-symbol">Aa</span>
+              <h2>Something worth<br />putting into words.</h2>
+              <p>
+                Your source-linked draft will appear here.<br />Every excerpt
+                leads back to its paragraph.
+              </p>
+            </div>
+          </article>
+          <div class="toolbar">
+            <button id="export" disabled>Export Markdown</button
+            ><button id="copy" disabled>Copy draft</button>
+          </div>
+          <p id="copy-status" role="status" class="note"></p>
+        </div>
+      </section>
+      <section
+        id="source-reader"
+        class="source-reader"
+        hidden
+        aria-labelledby="source-title"
+      >
+        <div>
+          <h2 id="source-title">Source paragraph</h2>
+          <button id="close">Close source</button>
+        </div>
+        <p id="source-text"></p>
+      </section>
+      <section class="process">
+        <div>
+          <span class="eyebrow">What’s happening under the cover?</span>
+          <h2>A transparent<br />editorial process.</h2>
+        </div>
+        <div>
+          <h3>Read → rank → arrange</h3>
+          <p>
+            Paragraphs become source units. A word-frequency score selects
+            representative sentences, then restores their original order. The
+            draft quotes those sentences and keeps paragraph references
+            attached.
+          </p>
+          <h3>Want the full video pipeline?</h3>
+          <p>
+            The original Django project includes YouTube ingestion, FFmpeg audio
+            extraction, AssemblyAI transcription, local Ollama generation,
+            accounts and saved posts. Those services need their own running
+            backend; this hosted studio works entirely in your browser.
+          </p>
+        </div>
+      </section>
+      <footer>
+        <span>VID2ARTICLE / let the idea travel</span
+        ><span
+          >Your pasted text stays in this tab. Export to keep your draft.</span
+        >
+      </footer>
+    </main>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
