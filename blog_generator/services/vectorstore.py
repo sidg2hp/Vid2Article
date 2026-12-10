@@ -18,14 +18,9 @@ def lexical_similarity(query, text):
     return len(query_tokens & text_tokens) / len(query_tokens | text_tokens)
 
 
-def search(video, query, top_k=5):
-    """Return up to ``top_k`` chunks ranked by hybrid (vector + lexical) score.
-
-    When the query and stored embeddings live in different vector spaces
-    (e.g. Ollama was available at index time but not at query time) the score
-    degrades to lexical overlap instead of silently returning nothing.
-    """
-    chunks = list(video.chunks.all())
+def rank_chunks(chunks, query, top_k=5):
+    """Rank an iterable of chunks by hybrid (vector + lexical) score."""
+    chunks = list(chunks)
     if not chunks:
         return []
 
@@ -41,4 +36,14 @@ def search(video, query, top_k=5):
         scored.append((score, chunk))
 
     scored.sort(key=lambda pair: pair[0], reverse=True)
-    return [chunk for _score, chunk in scored[:top_k]]
+    return scored[:top_k]
+
+
+def ranked_search(video, query, top_k=5):
+    """Return ``[(score, chunk)]`` for the video's best-matching chunks."""
+    return rank_chunks(list(video.chunks.all()), query, top_k=top_k)
+
+
+def search(video, query, top_k=5):
+    """Return the video's best-matching chunks."""
+    return [chunk for _score, chunk in ranked_search(video, query, top_k=top_k)]
