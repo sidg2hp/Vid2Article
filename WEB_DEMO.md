@@ -1,5 +1,9 @@
 # Vid2Article · The editorial room — free web demo
 
+> The `web/` directory is a standalone static demo. The full Django platform
+> (YouTube ingest, transcription, transcript-indexed RAG, auth, and CRUD) is
+> documented in the main [README](README.md).
+
 Turn a transcript into an inspectable source-linked draft in a distinctive editorial workspace.
 
 The original research/native/backend files are preserved. The browser implementation is in `web/`; Vercel serves that directory with no build dependencies, API keys, database, or paid compute.
