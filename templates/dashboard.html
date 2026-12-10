@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Library &middot; Vid2Article{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero__copy">
+        <p class="eyebrow">Video &rarr; source-grounded article</p>
+        <h1 class="page-title">Turn a video into an article you can interrogate.</h1>
+        <p class="page-lede">
+            Paste a YouTube link. Vid2Article extracts the audio, transcribes it,
+            indexes every passage, and drafts a long-form article. Then ask it
+            questions, search the transcript, summarise, quiz yourself, or explore
+            a mind map &mdash; every answer cites the source.
+        </p>
+    </div>
+
+    <div class="ingest">
+        <form class="form" id="ingest-form" autocomplete="off">
+            {% csrf_token %}
+            <label class="field">
+                <span class="field__label">YouTube link</span>
+                <div class="ingest__row">
+                    <input class="input" id="youtube-link" type="url"
+                           placeholder="https://www.youtube.com/watch?v=..." required>
+                    <button class="btn btn--primary" id="ingest-submit" type="submit">Generate</button>
+                </div>
+            </label>
+            <p class="form-hint">
+                Requires FFmpeg, an AssemblyAI key, and a local Ollama model. The
+                article appears in your library when the pipeline finishes.
+            </p>
+            <p class="ingest__status" id="ingest-status" role="status" aria-live="polite"></p>
+        </form>
+    </div>
+</section>
+
+<section class="library-section">
+    <div class="section-head">
+        <h2 class="section-title">Your library</h2>
+        <span class="muted mono" id="library-count">{{ videos|length }} item{{ videos|length|pluralize }}</span>
+    </div>
+
+    <div class="library" id="library">
+        {% for video in videos %}
+        <article class="video-card" data-video-id="{{ video.id }}" data-status="{{ video.status }}">
+            <div class="video-card__main">
+                <h3 class="video-card__title">{{ video.youtube_title|default:"Untitled video" }}</h3>
+                <div class="video-card__meta">
+                    <span data-role="badge" class="badge badge--{% if video.status == 'completed' %}done{% elif video.status == 'failed' %}failed{% else %}busy{% endif %}">
+                        {{ video.get_status_display }}
+                    </span>
+                    <span class="mono">{{ video.created_at|date:"M j, Y" }}</span>
+                    {% if video.error_message %}
+                        <span class="mono" data-role="error">{{ video.error_message|truncatechars:60 }}</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="video-card__actions">
+                <a class="btn btn--sm btn--ghost" href="{% url 'workspace' video.id %}">Open workspace</a>
+                <button class="btn btn--sm btn--danger" data-role="delete" type="button">Delete</button>
+            </div>
+        </article>
+        {% empty %}
+        <div class="empty" id="empty-state">
+            <h3>No videos yet</h3>
+            <p>Add a YouTube link above to generate your first source-grounded article.</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/dashboard.js' %}"></script>
+{% endblock %}

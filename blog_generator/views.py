@@ -2,22 +2,34 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.csrf import ensure_csrf_cookie
 
 from .models import Video
 
 
 @login_required
+@ensure_csrf_cookie
 def index(request):
     """Dashboard: ingest a new video and browse saved content."""
-    videos = Video.objects.filter(user=request.user)
+    videos = Video.objects.filter(user=request.user).select_related('article')
     return render(request, 'dashboard.html', {'videos': videos})
 
 
 @login_required
+@ensure_csrf_cookie
 def workspace(request, pk):
     """Per-video workspace with the article and RAG tools."""
     video = get_object_or_404(Video, pk=pk, user=request.user)
-    return render(request, 'workspace.html', {'video': video})
+    article = getattr(video, 'article', None)
+    return render(
+        request,
+        'workspace.html',
+        {
+            'video': video,
+            'article': article,
+            'chunk_count': video.chunks.count(),
+        },
+    )
 
 
 def user_login(request):

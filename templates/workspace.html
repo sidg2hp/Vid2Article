@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ video.youtube_title|default:"Workspace" }} &middot; Vid2Article{% endblock %}
+
+{% block content %}
+<div class="workspace"
+     data-video-id="{{ video.id }}"
+     data-status="{{ video.status }}"
+     data-article-id="{% if article %}{{ article.id }}{% endif %}"
+     data-has-transcript="{% if video.transcript %}1{% else %}0{% endif %}">
+
+    <header class="workspace-header">
+        <div>
+            <p class="eyebrow">Workspace</p>
+            <h1 class="workspace-title">{{ video.youtube_title|default:"Untitled video" }}</h1>
+            <div class="workspace-meta">
+                <span data-role="badge" class="badge badge--{% if video.status == 'completed' %}done{% elif video.status == 'failed' %}failed{% else %}busy{% endif %}">
+                    {{ video.get_status_display }}
+                </span>
+                <a href="{{ video.youtube_link }}" target="_blank" rel="noopener">Source video</a>
+                <span class="mono">{{ chunk_count }} passage{{ chunk_count|pluralize }} indexed</span>
+            </div>
+            {% if video.error_message %}
+                <p class="form-error" style="margin-top:12px;">{{ video.error_message }}</p>
+            {% endif %}
+        </div>
+        <div class="row">
+            <a class="btn btn--sm btn--ghost" href="{% url 'dashboard' %}">Library</a>
+        </div>
+    </header>
+
+    <div class="tabs" role="tablist" aria-label="Workspace views">
+        <button class="tab" role="tab" data-tab="article" aria-selected="true" aria-controls="panel-article">Article</button>
+        <button class="tab" role="tab" data-tab="ask" aria-selected="false" aria-controls="panel-ask">Ask</button>
+        <button class="tab" role="tab" data-tab="search" aria-selected="false" aria-controls="panel-search">Search</button>
+        <button class="tab" role="tab" data-tab="summary" aria-selected="false" aria-controls="panel-summary">Summary</button>
+        <button class="tab" role="tab" data-tab="quiz" aria-selected="false" aria-controls="panel-quiz">Quiz</button>
+        <button class="tab" role="tab" data-tab="mindmap" aria-selected="false" aria-controls="panel-mindmap">Mind Map</button>
+    </div>
+
+    <section class="panel" id="panel-article" data-panel="article" role="tabpanel" aria-labelledby="tab-article">
+        <div class="panel-head">
+            <h2 class="panel-title">Generated article</h2>
+            <div class="row">
+                <button class="btn btn--sm btn--ghost" id="article-edit" type="button" {% if not article %}disabled{% endif %}>Edit</button>
+                <button class="btn btn--sm btn--primary" id="article-save" type="button" hidden>Save</button>
+                <button class="btn btn--sm btn--ghost" id="article-cancel" type="button" hidden>Cancel</button>
+                <button class="btn btn--sm btn--ghost" id="article-download" type="button" {% if not article %}disabled{% endif %}>Download .md</button>
+            </div>
+        </div>
+        <div class="card">
+            <div class="prose" id="article-view" data-markdown>{% if article %}{{ article.content }}{% else %}<p class="muted">No article yet. The pipeline is still running &mdash; reload when it finishes.</p>{% endif %}</div>
+            <textarea class="textarea" id="article-editor" hidden aria-label="Edit article markdown"></textarea>
+        </div>
+    </section>
+
+    <section class="panel" id="panel-ask" data-panel="ask" role="tabpanel" aria-labelledby="tab-ask" hidden>
+        <div class="panel-head">
+            <h2 class="panel-title">Ask the transcript</h2>
+        </div>
+        <div class="chat">
+            <div class="chat__log" id="ask-log">
+                <div class="chat-msg">
+                    <div class="chat-msg__role">Vid2Article</div>
+                    <div class="chat-msg__body">Ask a question about this video. Answers are grounded in the transcript and cite the passages they used.</div>
+                </div>
+            </div>
+            <form class="chat__composer" id="ask-form">
+                <input class="input" id="ask-input" type="text"
+                       placeholder="What are the main ideas?" autocomplete="off">
+                <button class="btn btn--primary" id="ask-submit" type="submit">Ask</button>
+            </form>
+        </div>
+    </section>
+
+    <section class="panel" id="panel-search" data-panel="search" role="tabpanel" aria-labelledby="tab-search" hidden>
+        <div class="panel-head">
+            <h2 class="panel-title">Search the transcripts</h2>
+        </div>
+        <form class="ingest__row" id="search-form">
+            <input class="input" id="search-input" type="search"
+                   placeholder="Search across your indexed videos..." autocomplete="off">
+            <button class="btn btn--primary" type="submit">Search</button>
+        </form>
+        <div class="search-results" id="search-results"></div>
+    </section>
+
+    <section class="panel" id="panel-summary" data-panel="summary" role="tabpanel" aria-labelledby="tab-summary" hidden>
+        <div class="panel-head">
+            <h2 class="panel-title">Summary</h2>
+            <button class="btn btn--sm btn--primary" id="summary-generate" type="button">Regenerate summary</button>
+        </div>
+        <div class="card">
+            <div class="prose" id="summary-output">{% if article.summary %}{{ article.summary }}{% else %}<p class="muted">No summary yet. Generate one from the transcript.</p>{% endif %}</div>
+        </div>
+    </section>
+
+    <section class="panel" id="panel-quiz" data-panel="quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+        <div class="panel-head">
+            <h2 class="panel-title">Quiz yourself</h2>
+            <button class="btn btn--sm btn--primary" id="quiz-generate" type="button">Generate quiz</button>
+        </div>
+        <div class="quiz" id="quiz-output">
+            <p class="muted">Generate a five-question quiz grounded in this transcript.</p>
+        </div>
+    </section>
+
+    <section class="panel" id="panel-mindmap" data-panel="mindmap" role="tabpanel" aria-labelledby="tab-mindmap" hidden>
+        <div class="panel-head">
+            <h2 class="panel-title">Mind map</h2>
+            <button class="btn btn--sm btn--primary" id="mindmap-generate" type="button">Generate mind map</button>
+        </div>
+        <div class="mindmap-shell" id="mindmap-output">
+            <p class="muted" style="padding:20px;">Generate an interactive map of this video's ideas.</p>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/workspace.js' %}"></script>
+{% endblock %}
