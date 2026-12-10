@@ -186,6 +186,78 @@
         });
     }
 
+    /* ---- Search --------------------------------------------------------- */
+
+    var searchForm = document.getElementById('search-form');
+    var searchInput = document.getElementById('search-input');
+    var searchResults = document.getElementById('search-results');
+
+    function renderSearchResults(results) {
+        if (!results.length) {
+            searchResults.innerHTML =
+                '<div class="empty"><h3>No matches</h3><p>Try different words or check that other videos are indexed.</p></div>';
+            return;
+        }
+        searchResults.innerHTML = results.map(function (item) {
+            var meta = [
+                '<a href="/video/' + item.video_id + '/">' +
+                    V2A.escapeHtml(item.video_title || 'Untitled video') + '</a>'
+            ];
+            if (item.start != null) {
+                meta.push('<span class="mono">' + V2A.formatTime(item.start) + '</span>');
+            }
+            meta.push('<span class="mono">passage ' + (item.chunk_index + 1) + '</span>');
+            return (
+                '<div class="search-result">' +
+                    '<div class="search-result__meta">' + meta.join(' ') + '</div>' +
+                    '<div class="search-result__text">' + V2A.escapeHtml(item.text) + '</div>' +
+                '</div>'
+            );
+        }).join('');
+    }
+
+    if (searchForm) {
+        searchForm.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            var query = (searchInput.value || '').trim();
+            if (!query) return;
+            searchResults.innerHTML =
+                '<div class="loading-row"><span class="spinner"></span> Searching transcripts\u2026</div>';
+            try {
+                var data = await V2A.api('/api/search/?q=' + encodeURIComponent(query));
+                renderSearchResults(data.results || []);
+            } catch (error) {
+                searchResults.innerHTML =
+                    '<p class="form-error">' + V2A.escapeHtml(error.message) + '</p>';
+            }
+        });
+    }
+
+    /* ---- Summary -------------------------------------------------------- */
+
+    var summaryButton = document.getElementById('summary-generate');
+    var summaryOutput = document.getElementById('summary-output');
+
+    if (summaryButton) {
+        summaryButton.addEventListener('click', async function () {
+            summaryButton.disabled = true;
+            var previous = summaryOutput.innerHTML;
+            summaryOutput.innerHTML =
+                '<div class="loading-row"><span class="spinner"></span> Summarising the transcript\u2026</div>';
+            try {
+                var data = await V2A.api('/api/videos/' + videoId + '/summarize/', {
+                    method: 'POST'
+                });
+                summaryOutput.textContent = data.summary || 'No summary was returned.';
+            } catch (error) {
+                summaryOutput.innerHTML = previous;
+                V2A.toast(error.message);
+            } finally {
+                summaryButton.disabled = false;
+            }
+        });
+    }
+
     /* Expose pieces for later feature modules. */
     window.V2AWorkspace = {
         root: root,
