@@ -9,7 +9,6 @@ import json
 import yt_dlp
 import os
 import assemblyai as aai
-import ollama
 import logging
 from .models import BlogPost
 import requests
