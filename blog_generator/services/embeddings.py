@@ -7,8 +7,9 @@ embedder otherwise so the app (and its tests) work without a running model.
 import hashlib
 import math
 
-import requests
 from django.conf import settings
+
+from . import ai
 
 EMBEDDING_DIM = 384
 
@@ -72,6 +73,8 @@ def embed_texts(texts):
     """Embed a list of strings, falling back to hashing if Ollama is absent."""
     if not texts:
         return []
+    if not ai.server_available():
+        return [hash_embedding(text) for text in texts]
     try:
         return [_ollama_embed(text) for text in texts]
     except Exception:

@@ -155,6 +155,7 @@ LOGOUT_REDIRECT_URL = 'login'
 ASSEMBLYAI_API_KEY = os.getenv('ASSEMBLYAI_API_KEY', '')
 
 # Local Ollama inference + embeddings
+OLLAMA_ENABLED = env_bool('OLLAMA_ENABLED', True)
 OLLAMA_HOST = os.getenv('OLLAMA_HOST', 'http://localhost:11434')
 OLLAMA_MODEL = os.getenv('OLLAMA_MODEL', 'llama3')
 OLLAMA_EMBED_MODEL = os.getenv('OLLAMA_EMBED_MODEL', 'nomic-embed-text')
